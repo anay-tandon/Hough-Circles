@@ -1,3 +1,5 @@
+from ast import main
+
 import cv2, numpy as np
 
 # Method 1 = Hough Circle Transform
@@ -35,8 +37,40 @@ def detect_circles_hough(image_path):
 
     return count
 
-hough_count = detect_circles_hough("eyes.jpg")
-
 # Method 2 - Simple Blob Detection
 
-#def detect_circles_blob(image_path):
+def detect_circles_blob(image_path):
+    image = cv2.imread(image_path, cv2.IMREAD_COLOR)
+
+    params = cv2.SimpleBlobDetector_Params()
+    params.filterByArea = True
+    params.minArea = 100
+    params.filterByCircularity = True
+    params.minCircularity = 0.8
+    params.filterByConvexity = True
+    params.minConvexity = 0.8
+    params.filterByInertia = True
+    params.minInertiaRatio = 0.5
+
+    detector = cv2.SimpleBlobDetector_create(params)
+    keypoints = detector.detect(image)
+
+    count = len(keypoints)
+
+    # Draw detected blobs
+    blobs = cv2.drawKeypoints(image, keypoints, np.array([]), (0, 0, 255), cv2.DRAW_MATCHES_FLAGS_DRAW_RICH_KEYPOINTS)
+
+    text = "Number of circular blobs: " + str(count)
+    cv2.putText(blobs, text, (20, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 0), 2)
+
+    print(f"[Blob Detector] Number of circular blobs detected: {count}")
+    cv2.imshow("Blob Detection", blobs)
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
+
+    return count
+
+if __name__ == "__main__":
+    blob_count = detect_circles_blob("blobs.png")
+    hough_count = detect_circles_hough("eyes.jpg")
+
